@@ -1,1 +1,1 @@
-you can copy the file inside and open it in https://mermaid.live/
+You can copy the file inside and open the https://mermaid.live/ then paste it there
