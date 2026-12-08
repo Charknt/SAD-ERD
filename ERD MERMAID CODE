@@ -1,0 +1,228 @@
+
+erDiagram
+    ROLE ||--o{ APP_USER : assigns
+    APP_USER ||--o{ RECEIVING : records
+    APP_USER ||--o{ PRODUCTION : records
+    APP_USER ||--o{ PRODUCTION_TRANSFER : records
+    APP_USER ||--o{ DELIVERY : records
+    APP_USER ||--o{ INVENTORY_TRANSACTION : posts
+    APP_USER ||--o{ STOCK_COUNT : conducts
+
+    WAREHOUSE ||--o{ RECEIVING : receives
+    RECEIVING ||--|{ RECEIVING_ITEM : contains
+    RAW_MATERIAL ||--o{ RECEIVING_ITEM : received
+
+    PRODUCTION ||--|{ PRODUCTION_MATERIAL : consumes
+    RAW_MATERIAL ||--o{ PRODUCTION_MATERIAL : consumed
+    WAREHOUSE ||--o{ PRODUCTION_MATERIAL : source_stock
+
+    PRODUCTION ||--|{ PRODUCTION_OUTPUT : produces
+    FINISHED_PRODUCT ||--o{ PRODUCTION_OUTPUT : output_type
+
+    PRODUCTION ||--o{ PRODUCTION_TRANSFER : has
+    PRODUCTION_TRANSFER ||--|{ PRODUCTION_TRANSFER_ITEM : contains
+    PRODUCTION_OUTPUT ||--o{ PRODUCTION_TRANSFER_ITEM : allocated_from
+    WAREHOUSE ||--o{ PRODUCTION_TRANSFER_ITEM : destination
+
+    WAREHOUSE ||--o{ DELIVERY : releases_from
+    DELIVERY ||--|{ DELIVERY_ITEM : contains
+    FINISHED_PRODUCT ||--o{ DELIVERY_ITEM : released
+
+    RAW_MATERIAL ||--o{ RAW_MATERIAL_INVENTORY : stocked_as
+    WAREHOUSE ||--o{ RAW_MATERIAL_INVENTORY : stores
+    FINISHED_PRODUCT ||--o{ FINISHED_PRODUCT_INVENTORY : stocked_as
+    WAREHOUSE ||--o{ FINISHED_PRODUCT_INVENTORY : stores
+
+    WAREHOUSE ||--o{ STOCK_COUNT : counted_at
+    STOCK_COUNT ||--o{ STOCK_COUNT_RAW_ITEM : includes
+    RAW_MATERIAL ||--o{ STOCK_COUNT_RAW_ITEM : counted
+    STOCK_COUNT ||--o{ STOCK_COUNT_FINISHED_ITEM : includes
+    FINISHED_PRODUCT ||--o{ STOCK_COUNT_FINISHED_ITEM : counted
+
+    WAREHOUSE ||--o{ INVENTORY_TRANSACTION : movement_at
+    RAW_MATERIAL o|--o{ INVENTORY_TRANSACTION : raw_material_movement
+    FINISHED_PRODUCT o|--o{ INVENTORY_TRANSACTION : finished_product_movement
+
+    RECEIVING_ITEM o|--o| INVENTORY_TRANSACTION : posts_receipt
+    PRODUCTION_MATERIAL o|--o| INVENTORY_TRANSACTION : posts_consumption
+    PRODUCTION_TRANSFER_ITEM o|--o| INVENTORY_TRANSACTION : posts_warehouse_in
+    DELIVERY_ITEM o|--o| INVENTORY_TRANSACTION : posts_delivery
+    STOCK_COUNT_RAW_ITEM o|--o| INVENTORY_TRANSACTION : posts_raw_adjustment
+    STOCK_COUNT_FINISHED_ITEM o|--o| INVENTORY_TRANSACTION : posts_finished_adjustment
+    INVENTORY_TRANSACTION o|--o{ INVENTORY_TRANSACTION : corrects_or_reverses
+
+    ROLE {
+        int role_id PK
+        nvarchar role_name UK
+        nvarchar description
+    }
+
+    APP_USER {
+        int user_id PK
+        int role_id FK
+        nvarchar full_name
+        nvarchar username UK
+        nvarchar password_hash
+        bit is_active
+        datetime2 created_at
+    }
+
+    WAREHOUSE {
+        int warehouse_id PK
+        nvarchar warehouse_name UK
+        nvarchar location
+        bit is_active
+    }
+
+    RAW_MATERIAL {
+        int raw_material_id PK
+        nvarchar material_name UK
+        nvarchar unit_of_measure
+        decimal reorder_level
+        nvarchar description
+        bit is_active
+    }
+
+    FINISHED_PRODUCT {
+        int finished_product_id PK
+        nvarchar product_name UK
+        nvarchar unit_of_measure
+        decimal reorder_level
+        nvarchar description
+        bit is_active
+    }
+
+    RAW_MATERIAL_INVENTORY {
+        int raw_inventory_id PK
+        int raw_material_id FK
+        int warehouse_id FK
+        decimal quantity_on_hand
+        datetime2 updated_at
+    }
+
+    FINISHED_PRODUCT_INVENTORY {
+        int finished_inventory_id PK
+        int finished_product_id FK
+        int warehouse_id FK
+        decimal quantity_on_hand
+        datetime2 updated_at
+    }
+
+    RECEIVING {
+        int receiving_id PK
+        int warehouse_id FK
+        int recorded_by FK
+        datetime2 receiving_date
+        nvarchar reference_no
+        nvarchar remarks
+    }
+
+    RECEIVING_ITEM {
+        int receiving_item_id PK
+        int receiving_id FK
+        int raw_material_id FK
+        decimal quantity_received
+    }
+
+    PRODUCTION {
+        int production_id PK
+        int recorded_by FK
+        datetime2 production_date
+        nvarchar reference_no
+        nvarchar remarks
+    }
+
+    PRODUCTION_MATERIAL {
+        int production_material_id PK
+        int production_id FK
+        int raw_material_id FK
+        int source_warehouse_id FK
+        decimal quantity_used
+    }
+
+    PRODUCTION_OUTPUT {
+        int production_output_id PK
+        int production_id FK
+        int finished_product_id FK
+        decimal quantity_produced
+    }
+
+    PRODUCTION_TRANSFER {
+        int transfer_id PK
+        int production_id FK
+        int recorded_by FK
+        datetime2 transfer_date
+        nvarchar remarks
+    }
+
+    PRODUCTION_TRANSFER_ITEM {
+        int transfer_item_id PK
+        int transfer_id FK
+        int production_output_id FK
+        int warehouse_id FK
+        decimal quantity_transferred
+    }
+
+    DELIVERY {
+        int delivery_id PK
+        int warehouse_id FK
+        int recorded_by FK
+        datetime2 delivery_date
+        nvarchar destination
+        nvarchar reference_no
+        nvarchar remarks
+    }
+
+    DELIVERY_ITEM {
+        int delivery_item_id PK
+        int delivery_id FK
+        int finished_product_id FK
+        decimal quantity_released
+    }
+
+    INVENTORY_TRANSACTION {
+        bigint transaction_id PK
+        int user_id FK
+        int warehouse_id FK
+        int raw_material_id FK
+        int finished_product_id FK
+        int receiving_item_id FK
+        int production_material_id FK
+        int transfer_item_id FK
+        int delivery_item_id FK
+        int count_raw_id FK
+        int count_finished_id FK
+        bigint reversal_of_transaction_id FK
+        nvarchar transaction_type
+        decimal quantity_change
+        datetime2 transaction_date
+        nvarchar remarks
+    }
+
+    STOCK_COUNT {
+        int stock_count_id PK
+        int warehouse_id FK
+        int counted_by FK
+        datetime2 count_date
+        nvarchar notes
+    }
+
+    STOCK_COUNT_RAW_ITEM {
+        int count_raw_id PK
+        int stock_count_id FK
+        int raw_material_id FK
+        decimal system_quantity
+        decimal physical_quantity
+        decimal variance
+        nvarchar cause_note
+    }
+
+    STOCK_COUNT_FINISHED_ITEM {
+        int count_finished_id PK
+        int stock_count_id FK
+        int finished_product_id FK
+        decimal system_quantity
+        decimal physical_quantity
+        decimal variance
+        nvarchar cause_note
+    }
