@@ -77,6 +77,7 @@ erDiagram
     RAW_MATERIAL {
         int raw_material_id PK
         nvarchar material_name UK
+        nvarchar barcode UK
         nvarchar unit_of_measure
         decimal reorder_level
         nvarchar description
@@ -86,6 +87,7 @@ erDiagram
     FINISHED_PRODUCT {
         int finished_product_id PK
         nvarchar product_name UK
+        nvarchar barcode UK
         nvarchar unit_of_measure
         decimal reorder_level
         nvarchar description
